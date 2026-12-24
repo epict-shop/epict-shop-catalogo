@@ -40,11 +40,11 @@ function ch(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];render();}
 function totals(){let sub=0,elig=0,count=0;for(const id in cart){const p=PRODUCTS[id];sub+=p.price*cart[id];count+=cart[id];if(!p.business)elig+=p.price*cart[id];}
 let disc=0;const c=document.getElementById('coupon').value.trim().toUpperCase();if(c==='EPICT10'&&elig>=20)disc=elig*0.10;
 let ship=0,shipTxt='';const s=document.getElementById('ship').value;
-if(s==='peninsula'){ship=(sub-disc)>=60?0:6;shipTxt=ship===0?'Envío península: gratis':'Envío península: 6,00 €';}
+if(count===0){ship=0;shipTxt='Envío: se calcula al añadir productos';}else if(s==='peninsula'){ship=(sub-disc)>=60?0:6;shipTxt=ship===0?'Envío península: gratis':'Envío península: 6,00 €';}
 else if(s==='baleares'){ship=9;shipTxt='Envío Baleares: 9,00 €';}
 else if(s==='mano'){shipTxt='Entrega en mano a acordar';}else{shipTxt='Envío a consultar';}
 return{sub,elig,disc,ship,shipTxt,count,total:sub-disc+ship};}
-function render(){const t=totals();document.getElementById('cartcount').textContent=t.count;document.getElementById('carttotal').textContent=money(t.total);
+function render(){const t=totals();document.getElementById('cartcount').textContent=t.count;document.getElementById('carttotal').textContent=money(t.sub-t.disc);
 let h='';for(const id in cart){const p=PRODUCTS[id];h+=`<div class="row"><span>${p.name}<br><b>${money(p.price*cart[id])}</b></span><span class="qty"><button onclick="ch(${id},-1)">−</button> ${cart[id]} <button onclick="ch(${id},1)">+</button></span></div>`;}
 document.getElementById('items').innerHTML=h||'<p>Tu pedido está vacío.</p>';
 document.getElementById('summary').innerHTML=`<div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div>`+(t.disc?`<div class="row"><span>EPICT10</span><span>−${money(t.disc)}</span></div>`:'')+`<div class="row"><span>${t.shipTxt}</span><span>${t.ship?money(t.ship):'—'}</span></div>`;
